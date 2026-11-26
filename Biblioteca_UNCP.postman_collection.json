@@ -1,0 +1,347 @@
+﻿{
+    "info":  {
+                 "name":  "UNCP Biblioteca Caso 1",
+                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+             },
+    "item":  [
+                 {
+                     "name":  "01 Obtener token",
+                     "request":  {
+                                     "method":  "POST",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "url":  "{{base_url}}/api/token/",
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              }
+                                              }
+                                 },
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "pm.test(\"Token 200\", () =\u003e pm.response.to.have.status(200));",
+                                                                   "if (pm.response.code === 200) pm.collectionVariables.set(\"token\", pm.response.json().token);"
+                                                               ]
+                                                  }
+                                   }
+                               ]
+                 },
+                 {
+                     "name":  "02 CatÃ¡logo pÃºblico",
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+
+                                                ],
+                                     "url":  "{{base_url}}/api/libros/"
+                                 }
+                 },
+                 {
+                     "name":  "03 Filtros y paginaciÃ³n",
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+
+                                                ],
+                                     "url":  "{{base_url}}/api/libros/?categoria=ingenieria\u0026anio__gte=2020\u0026disponible=true\u0026ordering=-anio\u0026page=1"
+                                 }
+                 },
+                 {
+                     "name":  "04 BÃºsqueda",
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+
+                                                ],
+                                     "url":  "{{base_url}}/api/libros/?search=algoritmos"
+                                 }
+                 },
+                 {
+                     "name":  "05 Detalle libro",
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+
+                                                ],
+                                     "url":  "{{base_url}}/api/libros/{{libro_id}}/"
+                                 }
+                 },
+                 {
+                     "name":  "06 Crear libro",
+                     "request":  {
+                                     "method":  "POST",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Authorization",
+                                                        "value":  "Token {{token}}"
+                                                    },
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "url":  "{{base_url}}/api/libros/",
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "{\n  \"isbn\": \"9780000000001\",\n  \"titulo\": \"Libro Postman\",\n  \"autor\": {\n    \"nombre\": \"Autor Postman\",\n    \"nacionalidad\": \"Peruana\",\n    \"biografia\": \"Prueba\"\n  },\n  \"editorial\": \"Demo\",\n  \"anio\": 2024,\n  \"categoria\": \"ingenieria\",\n  \"stock\": 4,\n  \"ubicacion\": \"Piso 1\"\n}",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              }
+                                              }
+                                 },
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "if (pm.response.code === 201) pm.collectionVariables.set(\"nuevo_libro_id\", pm.response.json().id);"
+                                                               ]
+                                                  }
+                                   }
+                               ]
+                 },
+                 {
+                     "name":  "07 Actualizar libro",
+                     "request":  {
+                                     "method":  "PATCH",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Authorization",
+                                                        "value":  "Token {{token}}"
+                                                    },
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "url":  "{{base_url}}/api/libros/{{nuevo_libro_id}}/",
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "{\n  \"stock\": 5\n}",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              }
+                                              }
+                                 }
+                 },
+                 {
+                     "name":  "08 Eliminar libro demo",
+                     "request":  {
+                                     "method":  "DELETE",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Authorization",
+                                                        "value":  "Token {{token}}"
+                                                    }
+                                                ],
+                                     "url":  "{{base_url}}/api/libros/{{nuevo_libro_id}}/"
+                                 }
+                 },
+                 {
+                     "name":  "09 Crear prÃ©stamo",
+                     "request":  {
+                                     "method":  "POST",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Authorization",
+                                                        "value":  "Token {{token}}"
+                                                    },
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "url":  "{{base_url}}/api/prestamos/",
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "{\n  \"usuario\": \"{{usuario_id}}\",\n  \"libro\": \"{{libro_id}}\",\n  \"fecha_devolucion\": \"{{fecha_devolucion}}\"\n}",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              }
+                                              }
+                                 },
+                     "event":  [
+                                   {
+                                       "listen":  "prerequest",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "const d=new Date(); d.setDate(d.getDate()+7); pm.collectionVariables.set(\"fecha_devolucion\",d.toISOString().slice(0,10));"
+                                                               ]
+                                                  }
+                                   },
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "if (pm.response.code === 201) pm.collectionVariables.set(\"prestamo_id\", pm.response.json().id);"
+                                                               ]
+                                                  }
+                                   }
+                               ]
+                 },
+                 {
+                     "name":  "10 Listar prÃ©stamos",
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Authorization",
+                                                        "value":  "Token {{token}}"
+                                                    }
+                                                ],
+                                     "url":  "{{base_url}}/api/prestamos/?limit=10\u0026offset=0"
+                                 }
+                 },
+                 {
+                     "name":  "11 Vencidos",
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Authorization",
+                                                        "value":  "Token {{token}}"
+                                                    }
+                                                ],
+                                     "url":  "{{base_url}}/api/prestamos/vencidos/"
+                                 }
+                 },
+                 {
+                     "name":  "12 Devolver prÃ©stamo",
+                     "request":  {
+                                     "method":  "POST",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Authorization",
+                                                        "value":  "Token {{token}}"
+                                                    }
+                                                ],
+                                     "url":  "{{base_url}}/api/prestamos/{{prestamo_id}}/devolver/"
+                                 }
+                 },
+                 {
+                     "name":  "13 Usuarios",
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Authorization",
+                                                        "value":  "Token {{token}}"
+                                                    }
+                                                ],
+                                     "url":  "{{base_url}}/api/usuarios/"
+                                 }
+                 },
+                 {
+                     "name":  "14 Perfil",
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Authorization",
+                                                        "value":  "Token {{token}}"
+                                                    }
+                                                ],
+                                     "url":  "{{base_url}}/api/usuarios/perfil/"
+                                 }
+                 },
+                 {
+                     "name":  "15 Detalle usuario",
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Authorization",
+                                                        "value":  "Token {{token}}"
+                                                    }
+                                                ],
+                                     "url":  "{{base_url}}/api/usuarios/{{usuario_id}}/"
+                                 }
+                 },
+                 {
+                     "name":  "16 OpenAPI",
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+
+                                                ],
+                                     "url":  "{{base_url}}/api/schema/"
+                                 }
+                 },
+                 {
+                     "name":  "17 CORS",
+                     "request":  {
+                                     "method":  "OPTIONS",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Origin",
+                                                        "value":  "https://campus.uncp.edu.pe"
+                                                    },
+                                                    {
+                                                        "key":  "Access-Control-Request-Method",
+                                                        "value":  "GET"
+                                                    }
+                                                ],
+                                     "url":  "{{base_url}}/api/libros/"
+                                 }
+                 }
+             ],
+    "variable":  [
+                     {
+                         "key":  "base_url",
+                         "value":  "http://127.0.0.1:8000"
+                     },
+                     {
+                         "key":  "username",
+                         "value":  "admin_demo"
+                     },
+                     {
+                         "key":  "password",
+                         "value":  "BibliotecaDemo2026!"
+                     },
+                     {
+                         "key":  "token",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "libro_id",
+                         "value":  "1"
+                     },
+                     {
+                         "key":  "usuario_id",
+                         "value":  "3"
+                     },
+                     {
+                         "key":  "nuevo_libro_id",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "prestamo_id",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "fecha_devolucion",
+                         "value":  ""
+                     }
+                 ]
+}

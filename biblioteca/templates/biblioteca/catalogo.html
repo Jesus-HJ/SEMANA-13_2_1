@@ -1,0 +1,84 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f4ee">
+  <title>Biblioteca UNCP | Catálogo</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'biblioteca/favicon.svg' %}">
+  <link rel="stylesheet" href="{% static 'biblioteca/catalogo.css' %}">
+  <script src="{% static 'biblioteca/catalogo.js' %}" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Biblioteca UNCP, inicio">
+      <span class="brand-mark" aria-hidden="true">U</span>
+      <span class="brand-copy"><strong>UNCP</strong><small>Biblioteca universitaria</small></span>
+    </a>
+    <nav class="top-links" aria-label="Navegación principal">
+      <a class="active" href="/">Catálogo</a>
+      <a href="/api/docs/">API y documentación <span aria-hidden="true">↗</span></a>
+    </nav>
+    <a class="campus-link" href="https://uncp.edu.pe/" target="_blank" rel="noreferrer">Universidad <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div class="eyebrow"><span></span> SISTEMA DE BIBLIOTECA · UNCP</div>
+        <h1 id="hero-title">Ideas que abren<br><em>nuevos caminos.</em></h1>
+        <p>Explora la colección académica de la Universidad Nacional del Centro del Perú.</p>
+        <div class="hero-meta"><span class="open-dot"></span> Catálogo disponible <span class="meta-separator">/</span> Huancayo, Perú</div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="sun"></div><div class="hill hill-back"></div><div class="hill hill-front"></div>
+        <div class="hero-book book-one"><span>CONOCIMIENTO<br>EN MOVIMIENTO</span><i></i></div>
+        <div class="hero-book book-two"><span>CIENCIA<br>Y FUTURO</span><i></i></div>
+        <div class="art-note">LEE · APRENDE · CREA</div>
+      </div>
+      <div class="hero-index">01 <span>/</span> 05</div>
+    </section>
+
+    <section class="catalog" aria-labelledby="catalog-title">
+      <div class="section-heading">
+        <div><div class="eyebrow muted">ENCUENTRA TU PRÓXIMA LECTURA</div><h2 id="catalog-title">Catálogo bibliográfico</h2></div>
+        <div class="result-count" id="result-count" aria-live="polite">Cargando colección…</div>
+      </div>
+
+      <form id="filters" class="filter-panel">
+        <label class="search-box">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <span class="sr-only">Buscar por título o autor</span>
+          <input id="search" type="search" placeholder="Busca por título o autor…" autocomplete="off">
+          <kbd>↵</kbd>
+        </label>
+        <label class="select-wrap"><span class="sr-only">Categoría</span>
+          <select id="category"><option value="">Todas las áreas</option><option value="ingenieria">Ingeniería</option><option value="ciencias">Ciencias</option><option value="humanidades">Humanidades</option><option value="economia">Economía</option><option value="investigacion">Investigación</option></select>
+        </label>
+        <label class="year-wrap"><span class="sr-only">Año mínimo</span><input id="year-min" type="number" min="1" max="2100" placeholder="Desde año"></label>
+        <label class="select-wrap sort-wrap"><span class="sr-only">Ordenar por</span>
+          <select id="ordering"><option value="titulo">Título A–Z</option><option value="-anio">Más recientes</option><option value="anio">Más antiguos</option></select>
+        </label>
+        <label class="availability"><input id="available" type="checkbox"><span class="checkmark" aria-hidden="true"></span><span>Disponibles</span></label>
+        <button class="reset-button" id="reset" type="reset" title="Limpiar filtros" aria-label="Limpiar filtros">↺</button>
+      </form>
+
+      <div class="active-filter-line"><span class="filter-caption">EXPLORA POR ÁREA</span><div class="category-chips" id="chips">
+        <button class="chip selected" type="button" data-category="">Todas</button>
+        <button class="chip" type="button" data-category="ingenieria">Ingeniería</button>
+        <button class="chip" type="button" data-category="ciencias">Ciencias</button>
+        <button class="chip" type="button" data-category="humanidades">Humanidades</button>
+        <button class="chip" type="button" data-category="economia">Economía</button>
+        <button class="chip" type="button" data-category="investigacion">Investigación</button>
+      </div></div>
+
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+      <div id="book-grid" class="book-grid" aria-live="polite"></div>
+      <div class="pagination"><span id="page-label">Página 1</span><div class="page-actions"><button id="prev" type="button" disabled>← <span>Anterior</span></button><button id="next" type="button" disabled><span>Siguiente</span> →</button></div></div>
+    </section>
+  </main>
+
+  <footer><a class="brand footer-brand" href="/"><span class="brand-mark">U</span><span class="brand-copy"><strong>UNCP</strong><small>Universidad Nacional del Centro del Perú</small></span></a><span>Biblioteca Universitaria <b>·</b> Junín, Perú</span><a href="/api/docs/">Documentación de la API ↗</a></footer>
+</body>
+</html>

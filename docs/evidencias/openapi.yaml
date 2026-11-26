@@ -1,0 +1,1236 @@
+openapi: 3.0.3
+info:
+  title: API Biblioteca UNCP
+  version: 1.0.0
+  description: Caso 1 - Catálogo, préstamos y usuarios. Autenticación Token.
+paths:
+  /api/libros/:
+    get:
+      operationId: libros_list
+      parameters:
+      - in: query
+        name: anio__gte
+        schema:
+          type: integer
+      - in: query
+        name: año__gte
+        schema:
+          type: integer
+      - in: query
+        name: categoria
+        schema:
+          type: string
+      - in: query
+        name: disponible
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Qué campo usar para ordenar los resultados.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un número de página dentro del conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Un término de búsqueda.
+        schema:
+          type: string
+      tags:
+      - libros
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedLibroList'
+          description: ''
+    post:
+      operationId: libros_create
+      tags:
+      - libros
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Libro'
+            examples:
+              NuevoLibro:
+                value:
+                  isbn: '9780000000001'
+                  titulo: Algoritmos
+                  autor:
+                    nombre: Autor de ejemplo
+                    nacionalidad: Peruana
+                    biografia: Docente universitario.
+                  editorial: Editorial universitaria
+                  anio: 2023
+                  categoria: ingenieria
+                  stock: 3
+                  ubicacion: Piso 1 / E1
+                summary: Nuevo libro
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Libro'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Libro'
+        required: true
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Libro'
+          description: ''
+  /api/libros/{id}/:
+    get:
+      operationId: libros_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este libro.
+        required: true
+      tags:
+      - libros
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Libro'
+              examples:
+                DetalleLibro:
+                  value:
+                    id: 1
+                    url: http://localhost:8000/api/libros/1/
+                    isbn: '9780000000001'
+                    titulo: Algoritmos
+                    autor:
+                      nombre: Autor de ejemplo
+                      nacionalidad: Peruana
+                      biografia: Docente universitario.
+                    editorial: Editorial universitaria
+                    anio: 2023
+                    categoria: ingenieria
+                    stock: 3
+                    ubicacion: Piso 1 / E1
+                    disponible: true
+                  summary: Detalle libro
+          description: ''
+    put:
+      operationId: libros_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este libro.
+        required: true
+      tags:
+      - libros
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Libro'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Libro'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Libro'
+        required: true
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Libro'
+          description: ''
+    patch:
+      operationId: libros_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este libro.
+        required: true
+      tags:
+      - libros
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedLibro'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedLibro'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedLibro'
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Libro'
+          description: ''
+    delete:
+      operationId: libros_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este libro.
+        required: true
+      tags:
+      - libros
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/prestamos/:
+    get:
+      operationId: prestamos_list
+      parameters:
+      - name: limit
+        required: false
+        in: query
+        description: Número de resultados a devolver por página.
+        schema:
+          type: integer
+      - name: offset
+        required: false
+        in: query
+        description: El índice inicial a partir del cual devolver los resultados.
+        schema:
+          type: integer
+      tags:
+      - prestamos
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPrestamoList'
+          description: ''
+    post:
+      operationId: prestamos_create
+      tags:
+      - prestamos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Prestamo'
+            examples:
+              RegistrarPréstamo:
+                value:
+                  usuario: 3
+                  libro: 1
+                  fecha_devolucion: '2026-12-10'
+                summary: Registrar préstamo
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Prestamo'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Prestamo'
+        required: true
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Prestamo'
+          description: ''
+  /api/prestamos/{id}/:
+    get:
+      operationId: prestamos_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este prestamo.
+        required: true
+      tags:
+      - prestamos
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Prestamo'
+          description: ''
+    put:
+      operationId: prestamos_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este prestamo.
+        required: true
+      tags:
+      - prestamos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Prestamo'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Prestamo'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Prestamo'
+        required: true
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Prestamo'
+          description: ''
+    patch:
+      operationId: prestamos_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este prestamo.
+        required: true
+      tags:
+      - prestamos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPrestamo'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPrestamo'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPrestamo'
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Prestamo'
+          description: ''
+    delete:
+      operationId: prestamos_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este prestamo.
+        required: true
+      tags:
+      - prestamos
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/prestamos/{id}/devolver/:
+    post:
+      operationId: prestamos_devolver_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un valor de entero único que identifique este prestamo.
+        required: true
+      tags:
+      - prestamos
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Prestamo'
+          description: ''
+  /api/prestamos/vencidos/:
+    get:
+      operationId: prestamos_vencidos_list
+      parameters:
+      - name: limit
+        required: false
+        in: query
+        description: Número de resultados a devolver por página.
+        schema:
+          type: integer
+      - name: offset
+        required: false
+        in: query
+        description: El índice inicial a partir del cual devolver los resultados.
+        schema:
+          type: integer
+      tags:
+      - prestamos
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPrestamoList'
+          description: ''
+  /api/solicitudes/:
+    get:
+      operationId: solicitudes_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un número de página dentro del conjunto de resultados paginado.
+        schema:
+          type: integer
+      tags:
+      - solicitudes
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSolicitudList'
+              examples:
+                SolicitudDeReserva:
+                  value:
+                    count: 123
+                    next: http://api.example.org/accounts/?page=4
+                    previous: http://api.example.org/accounts/?page=2
+                    results:
+                    - id: 1
+                      usuario: 10
+                      tipo: reserva
+                      libro: 1
+                      detalle: ''
+                      fecha: '2026-11-26T10:00:00-05:00'
+                  summary: Solicitud de reserva
+          description: ''
+    post:
+      operationId: solicitudes_create
+      tags:
+      - solicitudes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Solicitud'
+            examples:
+              ReservarLibro:
+                value:
+                  tipo: reserva
+                  libro: 1
+                summary: Reservar libro
+              SolicitarAdquisición:
+                value:
+                  tipo: adquisicion
+                  detalle: Texto de bibliotecología universitaria
+                summary: Solicitar adquisición
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Solicitud'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Solicitud'
+        required: true
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Solicitud'
+              examples:
+                SolicitudRegistrada:
+                  value:
+                    id: 1
+                    usuario: 10
+                    tipo: adquisicion
+                    libro: null
+                    detalle: Texto de bibliotecología universitaria
+                    fecha: '2026-11-26T10:00:00-05:00'
+                  summary: Solicitud registrada
+          description: ''
+  /api/token/:
+    post:
+      operationId: token_create
+      tags:
+      - token
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AuthToken'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AuthToken'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthToken'
+            examples:
+              CredencialesDemo:
+                value:
+                  username: admin_demo
+                  password: BibliotecaDemo2026!
+                summary: Credenciales demo
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+          description: ''
+  /api/usuarios/:
+    get:
+      operationId: usuarios_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un número de página dentro del conjunto de resultados paginado.
+        schema:
+          type: integer
+      tags:
+      - usuarios
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPerfilPublicoList'
+              examples:
+                UsuarioPúblico:
+                  value:
+                    count: 123
+                    next: http://api.example.org/accounts/?page=4
+                    previous: http://api.example.org/accounts/?page=2
+                    results:
+                    - nombre: Ana Demo
+                      tipo: estudiante
+                      carrera: Ingeniería de Sistemas
+                  summary: Usuario público
+          description: ''
+    post:
+      operationId: usuarios_create
+      tags:
+      - usuarios
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PerfilAdmin'
+            examples:
+              CrearUsuario:
+                value:
+                  username: usuario_nuevo
+                  first_name: Ana
+                  last_name: Demo
+                  email: ana@example.org
+                  password: CambiarClave123!
+                  tipo: estudiante
+                  carrera: Ingeniería de Sistemas
+                  telefono: '900000000'
+                summary: Crear usuario
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PerfilAdmin'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PerfilAdmin'
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PerfilPrivado'
+          description: ''
+  /api/usuarios/{usuario}/:
+    get:
+      operationId: usuarios_retrieve
+      parameters:
+      - in: path
+        name: usuario
+        schema:
+          type: integer
+        description: Un valor único que identifique este perfil.
+        required: true
+      tags:
+      - usuarios
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PerfilPrivado'
+              examples:
+                PerfilPrivado:
+                  value:
+                    id: 3
+                    nombre: Ana Demo
+                    tipo: estudiante
+                    carrera: Ingeniería de Sistemas
+                    email: ana@example.org
+                    telefono: '900000000'
+                    historial: []
+                    prestamos_activos: 0
+                  summary: Perfil privado
+          description: ''
+    put:
+      operationId: usuarios_update
+      parameters:
+      - in: path
+        name: usuario
+        schema:
+          type: integer
+        description: Un valor único que identifique este perfil.
+        required: true
+      tags:
+      - usuarios
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PerfilAdmin'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PerfilAdmin'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PerfilAdmin'
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PerfilAdmin'
+          description: ''
+    patch:
+      operationId: usuarios_partial_update
+      parameters:
+      - in: path
+        name: usuario
+        schema:
+          type: integer
+        description: Un valor único que identifique este perfil.
+        required: true
+      tags:
+      - usuarios
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPerfilAdmin'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPerfilAdmin'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPerfilAdmin'
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PerfilAdmin'
+          description: ''
+    delete:
+      operationId: usuarios_destroy
+      parameters:
+      - in: path
+        name: usuario
+        schema:
+          type: integer
+        description: Un valor único que identifique este perfil.
+        required: true
+      tags:
+      - usuarios
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/usuarios/perfil/:
+    get:
+      operationId: usuarios_perfil_retrieve
+      tags:
+      - usuarios
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PerfilPrivado'
+          description: ''
+components:
+  schemas:
+    AuthToken:
+      type: object
+      properties:
+        username:
+          type: string
+          writeOnly: true
+          title: Nombre de usuario
+        password:
+          type: string
+          writeOnly: true
+          title: Contraseña
+        token:
+          type: string
+          readOnly: true
+      required:
+      - password
+      - token
+      - username
+    Autor:
+      type: object
+      properties:
+        nombre:
+          type: string
+          maxLength: 180
+        nacionalidad:
+          type: string
+          maxLength: 100
+        biografia:
+          type: string
+      required:
+      - nacionalidad
+      - nombre
+    Libro:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        url:
+          type: string
+          format: uri
+          readOnly: true
+        isbn:
+          type: string
+          maxLength: 17
+        titulo:
+          type: string
+          maxLength: 250
+        autor:
+          $ref: '#/components/schemas/Autor'
+        editorial:
+          type: string
+          maxLength: 150
+        anio:
+          type: integer
+          maximum: 2100
+          minimum: 1
+        categoria:
+          type: string
+          maxLength: 100
+        stock:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        ubicacion:
+          type: string
+          maxLength: 120
+        disponible:
+          type: boolean
+          readOnly: true
+      required:
+      - anio
+      - autor
+      - categoria
+      - disponible
+      - editorial
+      - id
+      - isbn
+      - titulo
+      - ubicacion
+      - url
+    PaginatedLibroList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Libro'
+    PaginatedPerfilPublicoList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PerfilPublico'
+    PaginatedPrestamoList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=400&limit=100
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=200&limit=100
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Prestamo'
+    PaginatedSolicitudList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Solicitud'
+    PatchedLibro:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        url:
+          type: string
+          format: uri
+          readOnly: true
+        isbn:
+          type: string
+          maxLength: 17
+        titulo:
+          type: string
+          maxLength: 250
+        autor:
+          $ref: '#/components/schemas/Autor'
+        editorial:
+          type: string
+          maxLength: 150
+        anio:
+          type: integer
+          maximum: 2100
+          minimum: 1
+        categoria:
+          type: string
+          maxLength: 100
+        stock:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        ubicacion:
+          type: string
+          maxLength: 120
+        disponible:
+          type: boolean
+          readOnly: true
+    PatchedPerfilAdmin:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        nombre:
+          type: string
+          readOnly: true
+        tipo:
+          $ref: '#/components/schemas/PerfilTipoEnum'
+        carrera:
+          type: string
+          maxLength: 120
+        email:
+          type: string
+          format: email
+        telefono:
+          type: string
+          maxLength: 25
+        historial:
+          type: array
+          items:
+            $ref: '#/components/schemas/Prestamo'
+          readOnly: true
+        prestamos_activos:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+        first_name:
+          type: string
+        last_name:
+          type: string
+        password:
+          type: string
+          writeOnly: true
+    PatchedPrestamo:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        usuario:
+          type: integer
+        libro:
+          type: integer
+        fecha_prestamo:
+          type: string
+          format: date
+          readOnly: true
+        fecha_devolucion:
+          type: string
+          format: date
+        fecha_entrega:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+        estado:
+          type: string
+          readOnly: true
+        dias_restantes:
+          type: integer
+          readOnly: true
+        multa:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+    PerfilAdmin:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        nombre:
+          type: string
+          readOnly: true
+        tipo:
+          $ref: '#/components/schemas/PerfilTipoEnum'
+        carrera:
+          type: string
+          maxLength: 120
+        email:
+          type: string
+          format: email
+        telefono:
+          type: string
+          maxLength: 25
+        historial:
+          type: array
+          items:
+            $ref: '#/components/schemas/Prestamo'
+          readOnly: true
+        prestamos_activos:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+        first_name:
+          type: string
+        last_name:
+          type: string
+        password:
+          type: string
+          writeOnly: true
+      required:
+      - historial
+      - id
+      - nombre
+      - prestamos_activos
+    PerfilPrivado:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        nombre:
+          type: string
+          readOnly: true
+        tipo:
+          $ref: '#/components/schemas/PerfilTipoEnum'
+        carrera:
+          type: string
+          maxLength: 120
+        email:
+          type: string
+          format: email
+          readOnly: true
+        telefono:
+          type: string
+          maxLength: 25
+        historial:
+          type: array
+          items:
+            $ref: '#/components/schemas/Prestamo'
+          readOnly: true
+        prestamos_activos:
+          type: integer
+          readOnly: true
+      required:
+      - email
+      - historial
+      - id
+      - nombre
+      - prestamos_activos
+    PerfilPublico:
+      type: object
+      properties:
+        nombre:
+          type: string
+          readOnly: true
+        tipo:
+          $ref: '#/components/schemas/PerfilTipoEnum'
+        carrera:
+          type: string
+          maxLength: 120
+      required:
+      - nombre
+    PerfilTipoEnum:
+      enum:
+      - estudiante
+      - docente
+      - investigador
+      - bibliotecario
+      - admin
+      type: string
+      description: |-
+        * `estudiante` - Estudiante
+        * `docente` - Docente
+        * `investigador` - Investigador
+        * `bibliotecario` - Bibliotecario
+        * `admin` - Administrador
+    Prestamo:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        usuario:
+          type: integer
+        libro:
+          type: integer
+        fecha_prestamo:
+          type: string
+          format: date
+          readOnly: true
+        fecha_devolucion:
+          type: string
+          format: date
+        fecha_entrega:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+        estado:
+          type: string
+          readOnly: true
+        dias_restantes:
+          type: integer
+          readOnly: true
+        multa:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+      required:
+      - dias_restantes
+      - estado
+      - fecha_devolucion
+      - fecha_entrega
+      - fecha_prestamo
+      - id
+      - libro
+      - multa
+      - usuario
+    Solicitud:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        usuario:
+          type: integer
+          readOnly: true
+        tipo:
+          $ref: '#/components/schemas/SolicitudTipoEnum'
+        libro:
+          type: integer
+          nullable: true
+        detalle:
+          type: string
+          maxLength: 250
+        fecha:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - fecha
+      - id
+      - tipo
+      - usuario
+    SolicitudTipoEnum:
+      enum:
+      - reserva
+      - adquisicion
+      type: string
+      description: |-
+        * `reserva` - Reserva
+        * `adquisicion` - Adquisición
+    TokenResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        expira:
+          type: string
+          format: date-time
+      required:
+      - expira
+      - token
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
+    tokenAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: Token <clave>

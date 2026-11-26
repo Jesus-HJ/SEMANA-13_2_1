@@ -1,0 +1,13 @@
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+db.sqlite3
+.env
+.env.*
+!.env.example
+staticfiles/
+*.log
+.coverage
+.pytest_cache/
+.playwright-mcp/
